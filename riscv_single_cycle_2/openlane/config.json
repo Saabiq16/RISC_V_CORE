@@ -1,0 +1,29 @@
+{
+    "DESIGN_NAME": "riscv_core",
+    "VERILOG_FILES": [
+        "dir::../rtl/core/alu.sv",
+        "dir::../rtl/core/alu_control.sv",
+        "dir::../rtl/core/branch_comparator.sv",
+        "dir::../rtl/core/control_unit.sv",
+        "dir::../rtl/core/immgen.sv",
+        "dir::../rtl/core/instruction_decoder.sv",
+        "dir::../rtl/core/lsu_unit.sv",
+        "dir::../rtl/core/mux_alu_src_a.sv",
+        "dir::../rtl/core/mux_alu_src_b.sv",
+        "dir::../rtl/core/mux_base_select_pc_branch.sv",
+        "dir::../rtl/core/mux_pc_src.sv",
+        "dir::../rtl/core/mux_write_data_src.sv",
+        "dir::../rtl/core/pc_adder4.sv",
+        "dir::../rtl/core/pc_branch_adder.sv",
+        "dir::../rtl/core/program_counter.sv",
+        "dir::../rtl/core/register_file.sv",
+        "dir::../rtl/core/riscv_core.sv"
+    ],
+    "VERILOG_INCLUDE_DIRS": "dir::../rtl/includes",
+    "CLOCK_PORT": "clk",
+    "CLOCK_PERIOD": 25.0,
+    "IO_PCT": 0.0,
+    "FP_SIZING": "relative",
+    "FP_CORE_UTIL": 30,
+    "PL_TARGET_DENSITY": 0.4
+}
