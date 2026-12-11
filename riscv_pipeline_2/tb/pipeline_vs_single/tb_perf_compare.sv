@@ -51,26 +51,26 @@ module tb_perf_compare;
 
             // ---- single-cycle: done when the PC repeats (self-loop) ----
             if (!sc_done) begin
-                if (have_prev && dut_sc.pc_current === pc_prev) begin
+                if (have_prev && dut_sc.core.pc_current === pc_prev) begin
                     sc_done     = 1;
-                    sentinel_pc = dut_sc.pc_current;
+                    sentinel_pc = dut_sc.core.pc_current;
                     sc_cycles   = cyc;      // cycles 0..cyc-1 ran every real instr + sentinel once
                     n_instr     = cyc;
                 end
-                pc_prev   = dut_sc.pc_current;
+                pc_prev   = dut_sc.core.pc_current;
                 have_prev = 1;
             end
 
             // ---- pipeline hazard activity ----
             if (!pl_done) begin
-                if (dut_pl.pc_stall)     c_stall++;
-                if (dut_pl.if_id_flush)  c_flush++;
+                if (dut_pl.core.pc_stall)     c_stall++;
+                if (dut_pl.core.if_id_flush)  c_flush++;
             end
 
             // ---- pipeline: done when the sentinel is in WB ----
             // (a bubble has reg_write_w = 0, so only the real jal matches)
             if (sc_done && !pl_done) begin
-                if (dut_pl.reg_write_w && dut_pl.pc_plus_4_w === sentinel_pc + 32'd4) begin
+                if (dut_pl.core.reg_write_w && dut_pl.core.pc_plus_4_w === sentinel_pc + 32'd4) begin
                     pl_done   = 1;
                     pl_cycles = cyc + 1;    // it finishes at the end of this cycle
                 end
@@ -110,7 +110,7 @@ module tb_perf_compare;
 
             reg_mismatch = 0;
             for (int r = 1; r < 32; r++)
-                if (dut_pl.reg_file.registers[r] !== dut_sc.reg_file.registers[r]) reg_mismatch++;
+                if (dut_pl.core.reg_file.registers[r] !== dut_sc.core.reg_file.registers[r]) reg_mismatch++;
 
             $display("\n--- Performance: single-cycle vs pipeline ---");
             $display("Final loop instruction at PC = 0x%08h", sentinel_pc);

@@ -46,89 +46,89 @@ module tb_pipeline_vs_single;
         if (!rst) begin
 
             // A: MEM -> EX
-            if (dut_pl.forward_a_e == 2'b10) begin
+            if (dut_pl.core.forward_a_e == 2'b10) begin
                 c_a_mem++;
                 if (VERBOSE_FWD)
                     $display("[FWD A: MEM] time=%0t EX_PC=%08h rs1=x%0d rd_m=x%0d",
-                             $time, dut_pl.pc_current_e, dut_pl.rs1_e, dut_pl.rd_m);
+                             $time, dut_pl.core.pc_current_e, dut_pl.core.rs1_e, dut_pl.core.rd_m);
             end
 
             // A: WB -> EX
-            if (dut_pl.forward_a_e == 2'b01) begin
+            if (dut_pl.core.forward_a_e == 2'b01) begin
                 c_a_wb++;
                 if (VERBOSE_FWD)
                     $display("[FWD A: WB ] time=%0t EX_PC=%08h rs1=x%0d rd_w=x%0d",
-                             $time, dut_pl.pc_current_e, dut_pl.rs1_e, dut_pl.rd_w);
+                             $time, dut_pl.core.pc_current_e, dut_pl.core.rs1_e, dut_pl.core.rd_w);
             end
 
             // B: MEM -> EX
-            if (dut_pl.forward_b_e == 2'b10) begin
+            if (dut_pl.core.forward_b_e == 2'b10) begin
                 c_b_mem++;
                 if (VERBOSE_FWD)
                     $display("[FWD B: MEM] time=%0t EX_PC=%08h rs2=x%0d rd_m=x%0d",
-                             $time, dut_pl.pc_current_e, dut_pl.rs2_e, dut_pl.rd_m);
+                             $time, dut_pl.core.pc_current_e, dut_pl.core.rs2_e, dut_pl.core.rd_m);
             end
 
             // B: WB -> EX
-            if (dut_pl.forward_b_e == 2'b01) begin
+            if (dut_pl.core.forward_b_e == 2'b01) begin
                 c_b_wb++;
                 if (VERBOSE_FWD)
                     $display("[FWD B: WB ] time=%0t EX_PC=%08h rs2=x%0d rd_w=x%0d",
-                             $time, dut_pl.pc_current_e, dut_pl.rs2_e, dut_pl.rd_w);
+                             $time, dut_pl.core.pc_current_e, dut_pl.core.rs2_e, dut_pl.core.rd_w);
             end
 
             // jal/jalr link value forwarded out of MEM
-            if ((dut_pl.forward_a_e == 2'b10 || dut_pl.forward_b_e == 2'b10) &&
-                dut_pl.result_src_m == dut_pl.RESULT_SRC_PC4 &&
-                dut_pl.reg_write_m) begin
+            if ((dut_pl.core.forward_a_e == 2'b10 || dut_pl.core.forward_b_e == 2'b10) &&
+                dut_pl.core.result_src_m == dut_pl.core.RESULT_SRC_PC4 &&
+                dut_pl.core.reg_write_m) begin
                 c_link++;
                 if (VERBOSE_FWD)
                     $display("[FWD LINK] time=%0t EX_PC=%08h MEM_rd=x%0d A_sel=%b B_sel=%b",
-                             $time, dut_pl.pc_current_e, dut_pl.rd_m,
-                             dut_pl.forward_a_e, dut_pl.forward_b_e);
+                             $time, dut_pl.core.pc_current_e, dut_pl.core.rd_m,
+                             dut_pl.core.forward_a_e, dut_pl.core.forward_b_e);
             end
 
             // store data taken from a forwarded rs2
-            if (dut_pl.mem_write_enable_e && dut_pl.forward_b_e != 2'b00) begin
+            if (dut_pl.core.mem_write_enable_e && dut_pl.core.forward_b_e != 2'b00) begin
                 c_store++;
                 if (VERBOSE_FWD)
                     $display("[FWD STORE DATA] time=%0t EX_PC=%08h rs2=x%0d rd_m=x%0d rd_w=x%0d B_sel=%b",
-                             $time, dut_pl.pc_current_e, dut_pl.rs2_e,
-                             dut_pl.rd_m, dut_pl.rd_w, dut_pl.forward_b_e);
+                             $time, dut_pl.core.pc_current_e, dut_pl.core.rs2_e,
+                             dut_pl.core.rd_m, dut_pl.core.rd_w, dut_pl.core.forward_b_e);
             end
 
             // jalr target built from a forwarded rs1
-            if (dut_pl.jump_e && dut_pl.base_select_e && dut_pl.forward_a_e != 2'b00) begin
+            if (dut_pl.core.jump_e && dut_pl.core.base_select_e && dut_pl.core.forward_a_e != 2'b00) begin
                 c_jalr_base++;
                 if (VERBOSE_FWD)
                     $display("[FWD JALR BASE] time=%0t EX_PC=%08h rs1=x%0d rd_m=x%0d rd_w=x%0d A_sel=%b",
-                             $time, dut_pl.pc_current_e, dut_pl.rs1_e,
-                             dut_pl.rd_m, dut_pl.rd_w, dut_pl.forward_a_e);
+                             $time, dut_pl.core.pc_current_e, dut_pl.core.rs1_e,
+                             dut_pl.core.rd_m, dut_pl.core.rd_w, dut_pl.core.forward_a_e);
             end
 
             // branch compare using at least one forwarded operand
-            if (dut_pl.branch_e &&
-                (dut_pl.forward_a_e != 2'b00 || dut_pl.forward_b_e != 2'b00)) begin
+            if (dut_pl.core.branch_e &&
+                (dut_pl.core.forward_a_e != 2'b00 || dut_pl.core.forward_b_e != 2'b00)) begin
                 c_branch_cmp++;
                 if (VERBOSE_FWD)
                     $display("[FWD BRANCH CMP] time=%0t EX_PC=%08h rs1=x%0d rs2=x%0d rd_m=x%0d rd_w=x%0d A_sel=%b B_sel=%b",
-                             $time, dut_pl.pc_current_e, dut_pl.rs1_e, dut_pl.rs2_e,
-                             dut_pl.rd_m, dut_pl.rd_w, dut_pl.forward_a_e, dut_pl.forward_b_e);
+                             $time, dut_pl.core.pc_current_e, dut_pl.core.rs1_e, dut_pl.core.rs2_e,
+                             dut_pl.core.rd_m, dut_pl.core.rd_w, dut_pl.core.forward_a_e, dut_pl.core.forward_b_e);
             end
 
 
             // hazard unit activity
-            if (dut_pl.pc_stall) begin
+            if (dut_pl.core.pc_stall) begin
                 c_stall++;
                 if (VERBOSE_FWD)
                     $display("[STALL] time=%0t ID_PC=%08h load in EX rd=x%0d",
-                             $time, dut_pl.pc_current_d, dut_pl.rd_e);
+                             $time, dut_pl.core.pc_current_d, dut_pl.core.rd_e);
             end
-            if (dut_pl.if_id_flush) begin
+            if (dut_pl.core.if_id_flush) begin
                 c_flush++;
                 if (VERBOSE_FWD)
                     $display("[FLUSH] time=%0t EX_PC=%08h redirect to %08h",
-                             $time, dut_pl.pc_current_e, dut_pl.branch_target_e);
+                             $time, dut_pl.core.pc_current_e, dut_pl.core.branch_target_e);
             end
 
         end
@@ -173,12 +173,12 @@ module tb_pipeline_vs_single;
 
         // ---- registers (x0 skipped: its storage cell is never written) ----
         for (int r = 1; r < 32; r++) begin
-            if (dut_pl.reg_file.registers[r] === dut_sc.core.reg_file.registers[r]) begin
+            if (dut_pl.core.reg_file.registers[r] === dut_sc.core.reg_file.registers[r]) begin
                 pass_count++;
             end else begin
                 fail_count++;
                 $display("[FAIL] x%0d  single=0x%08h  pipeline=0x%08h",
-                         r, dut_sc.core.reg_file.registers[r], dut_pl.reg_file.registers[r]);
+                         r, dut_sc.core.reg_file.registers[r], dut_pl.core.reg_file.registers[r]);
             end
         end
 
@@ -200,10 +200,10 @@ module tb_pipeline_vs_single;
                  dut_sc.core.reg_file.registers[6], dut_sc.core.reg_file.registers[10],
                  dut_sc.core.reg_file.registers[20]);
         $display("pipeline : x1=%08h x2=%08h x3=%08h x4=%08h x6=%08h x10=%08h x20=%08h",
-                 dut_pl.reg_file.registers[1], dut_pl.reg_file.registers[2],
-                 dut_pl.reg_file.registers[3], dut_pl.reg_file.registers[4],
-                 dut_pl.reg_file.registers[6], dut_pl.reg_file.registers[10],
-                 dut_pl.reg_file.registers[20]);
+                 dut_pl.core.reg_file.registers[1], dut_pl.core.reg_file.registers[2],
+                 dut_pl.core.reg_file.registers[3], dut_pl.core.reg_file.registers[4],
+                 dut_pl.core.reg_file.registers[6], dut_pl.core.reg_file.registers[10],
+                 dut_pl.core.reg_file.registers[20]);
 
         // forwarding summary (add these over all programs; 0 in every run = untested path)
         $display("\n--- Forwarding summary (this run) ---");
