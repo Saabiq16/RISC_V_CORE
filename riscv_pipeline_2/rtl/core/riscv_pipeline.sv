@@ -4,13 +4,16 @@
 // Forwarding, load-use stall and branch/jump flush are all in, so programs run
 // without NOP padding.
 // Suffixes: _f fetch, _d decode, _e execute, _m memory, _w write-back.
-module riscv_pipeline (
+module riscv_pipeline #(
+    parameter IMEM_ADDR_BITS = 10,
+    parameter DMEM_ADDR_BITS = 8
+)(
     input logic clk,
     input logic reset
 );
 
     // Data memory size: 2**DMEM_ADDR_W words. Change here to enlarge it.
-    localparam int DMEM_ADDR_W = 8;                              // <<< V2
+    localparam int DMEM_ADDR_W = DMEM_ADDR_BITS;                            // <<< V2
 
     // ------------------------------------------------------------
     // Hazard control, all four driven by hazard_unit.
@@ -107,7 +110,7 @@ module riscv_pipeline (
         .pc_plus_4  (pc_plus_4_f)
     );
 
-    instruction_memory instruction_memory_inst (
+    instruction_memory #(.IMEM_ADDR_BITS(IMEM_ADDR_BITS)) instruction_memory_inst (
         .address     (pc_current_f),
         .instruction (instruction_f)
     );
