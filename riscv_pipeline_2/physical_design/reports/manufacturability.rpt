@@ -1,0 +1,19 @@
+Design Name: riscv_pipeline_core
+Run Directory: /openlane/designs/riscv_pipeline_v2/runs/pipe_v2_r3
+----------------------------------------
+
+Magic DRC Summary:
+Source: /openlane/designs/riscv_pipeline_v2/runs/pipe_v2_r3/reports/signoff/drc.rpt
+Total Magic DRC violations is 0
+----------------------------------------
+
+LVS Summary:
+Source: /openlane/designs/riscv_pipeline_v2/runs/pipe_v2_r3/logs/signoff/38-riscv_pipeline_core.lef.lvs.log
+Number of nets: 9334                       |Number of nets: 9334                       
+Design is LVS clean.
+----------------------------------------
+
+Antenna Summary:
+Source: /openlane/designs/riscv_pipeline_v2/runs/pipe_v2_r3/logs/signoff/39-arc.log
+Pin violations: 39
+Net violations: 37
