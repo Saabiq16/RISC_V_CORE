@@ -26,9 +26,14 @@ module riscv_pipeline #(
         .misaligned(misaligned), .illegal_access(illegal_access)
     );
 
-    instruction_memory #(.IMEM_ADDR_BITS(IMEM_ADDR_BITS)) instruction_memory_inst (
-        .address     (imem_addr),
-        .instruction (imem_rdata)
+    mem_wrap_sim #(.AW(IMEM_ADDR_BITS), .LOAD_HEX(1)) instruction_memory_inst (
+        .clk   (clk),
+        .en    (1'b1),
+        .we    (1'b0),
+        .be    (4'b0000),
+        .addr  (imem_addr[IMEM_ADDR_BITS+1:2]),
+        .wdata (32'b0),
+        .rdata (imem_rdata)
     );
 
     data_memory #(

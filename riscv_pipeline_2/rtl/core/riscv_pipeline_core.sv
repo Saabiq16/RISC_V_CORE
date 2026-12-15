@@ -126,7 +126,11 @@ module riscv_pipeline_core #(
     );
 
     // instruction memory is outside the core
-    assign imem_addr     = pc_current_f;
+    // The memory samples the address at the clock edge, so send the value
+    // the PC is about to take at that same edge.
+    assign imem_addr     = reset    ? 32'b0        :
+                           pc_stall ? pc_current_f :   // load-use: read the same word again
+                                      pc_next;         // PC+4 or branch/jump target
     assign instruction_f = imem_rdata;
 
     if_id_reg u_if_id_reg (
