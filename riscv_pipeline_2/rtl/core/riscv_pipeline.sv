@@ -36,18 +36,14 @@ module riscv_pipeline #(
         .rdata (imem_rdata)
     );
 
-    data_memory #(
-        .ADDR_WIDTH(DMEM_ADDR_BITS),
-        .DATA_WIDTH(32),
-        .NUM_WORDS(1 << DMEM_ADDR_BITS)
-    ) data_mem (
-        .clk               (clk),
-        .address           (dmem_addr),
-        .write_data        (dmem_wdata),
-        .byte_write_enable (dmem_be),
-        .dm_write_enable   (dmem_en && dmem_we),
-        .dm_read_enable    (dmem_en && !dmem_we),
-        .read_data         (dmem_rdata)
+    mem_wrap_sim #(.AW(DMEM_ADDR_BITS)) data_mem (
+        .clk   (clk),
+        .en    (dmem_en),
+        .we    (dmem_we),
+        .be    (dmem_be),
+        .addr  (dmem_addr),
+        .wdata (dmem_wdata),
+        .rdata (dmem_rdata)
     );
 
 endmodule

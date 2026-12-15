@@ -11,11 +11,15 @@ module riscv_pipeline_core #(
     input  logic        clk,
     input  logic        reset,
 
-    // Instruction memory port (asynchronous read)
+    // Instruction memory port (synchronous read).
+    // imem_addr is the NEXT fetch address. The memory samples it at posedge clk
+    // and returns imem_rdata in the following cycle.
     output logic [31:0] imem_addr,
     input  logic [31:0] imem_rdata,
 
-    // Data memory port (asynchronous read, synchronous write with byte enables)
+    // Data memory port (synchronous read and write, byte enables).
+    // The request comes from the EX stage. The memory samples it at posedge clk
+    // and returns dmem_rdata while the same instruction is in MEM.
     output logic                       dmem_en,
     output logic                       dmem_we,
     output logic [DMEM_ADDR_BITS-1:0]  dmem_addr,
@@ -90,12 +94,12 @@ module riscv_pipeline_core #(
     logic [31:0] alu_result_m, write_data_m, pc_plus_4_m, read_data_m;
     logic [4:0]  rd_m;
 
-    // lsu request side -> data_memory                           // <<< V2
-    logic                    dmem_en_m, dmem_we_m;
-    logic [DMEM_ADDR_W-1:0]  dmem_addr_m;
-    logic [3:0]              dmem_be_m;
-    logic [31:0]             dmem_wdata_m;
-    logic                    misaligned_m, illegal_access_m;
+    // lsu request side (EX stage) -> data memory                           // <<< V2
+    logic                    dmem_en_e, dmem_we_e;
+    logic [DMEM_ADDR_W-1:0]  dmem_addr_e;
+    logic [3:0]              dmem_be_e;
+    logic [31:0]             dmem_wdata_e;
+    logic                    misaligned_e, illegal_access_e;
 
     // ------------------------------------------------------------
     // WB
@@ -381,7 +385,9 @@ module riscv_pipeline_core #(
     // MEM stage                                                 // <<< V2 (whole section)
     //
     // One lsu instance, two independent halves:
-    //   request side (MEM): store alignment + byte enables, address, enables
+    //   request side (EX) : store alignment + byte enables, address, enables.
+    //                       The SRAM samples it at the edge that ends EX, so read data
+    //                       is valid while the instruction is in MEM.
     //   load side    (WB) : byte/half select + sign/zero extend of the raw word
     // The raw word is registered in mem_wb_reg, so the load side takes its
     // inputs from the _w signals. This keeps load extend in WB, which is where
@@ -390,19 +396,19 @@ module riscv_pipeline_core #(
     lsu #(
         .WORD_ADDR_WIDTH (DMEM_ADDR_W)
     ) u_lsu (
-        // request side, MEM stage
-        .mem_read_i       (mem_read_m),
-        .mem_write_i      (mem_write_m),
-        .funct3_i         (funct3_m),
-        .effective_addr_i (alu_result_m),
-        .store_data_i     (write_data_m),
-        .dmem_en_o        (dmem_en_m),
-        .dmem_we_o        (dmem_we_m),
-        .dmem_addr_o      (dmem_addr_m),
-        .dmem_be_o        (dmem_be_m),
-        .dmem_wdata_o     (dmem_wdata_m),
-        .misaligned_o     (misaligned_m),
-        .illegal_access_o (illegal_access_m),
+        // request side, EX stage
+        .mem_read_i       (mem_read_enable_e),
+        .mem_write_i      (mem_write_enable_e),
+        .funct3_i         (funct3_e),
+        .effective_addr_i (alu_result_e),
+        .store_data_i     (rs2_fwd_e),
+        .dmem_en_o        (dmem_en_e),
+        .dmem_we_o        (dmem_we_e),
+        .dmem_addr_o      (dmem_addr_e),
+        .dmem_be_o        (dmem_be_e),
+        .dmem_wdata_o     (dmem_wdata_e),
+        .misaligned_o     (misaligned_e),
+        .illegal_access_o (illegal_access_e),
 
         // load side, WB stage
         .load_word_i      (read_data_w),
@@ -412,14 +418,14 @@ module riscv_pipeline_core #(
     );
 
     // data memory is outside the core
-    assign dmem_en        = dmem_en_m;
-    assign dmem_we        = dmem_we_m;
-    assign dmem_addr      = dmem_addr_m;
-    assign dmem_be        = dmem_be_m;
-    assign dmem_wdata     = dmem_wdata_m;
+    assign dmem_en        = dmem_en_e;
+    assign dmem_we        = dmem_we_e;
+    assign dmem_addr      = dmem_addr_e;
+    assign dmem_be        = dmem_be_e;
+    assign dmem_wdata     = dmem_wdata_e;
     assign read_data_m    = dmem_rdata;
-    assign misaligned     = misaligned_m;
-    assign illegal_access = illegal_access_m;
+    assign misaligned     = misaligned_e;
+    assign illegal_access = illegal_access_e;
 
     mem_wb_reg u_mem_wb_reg (
         .clk          (clk),
