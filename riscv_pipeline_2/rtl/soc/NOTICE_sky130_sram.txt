@@ -1,0 +1,4 @@
+sky130_sram_2kbyte_1rw1r_32x512_8.v
+Behavioural simulation model of the OpenRAM macro, copied from the sky130 PDK.
+Source project: github.com/VLSIDA/sky130_sram_macros (Apache-2.0 license).
+Used for simulation only. Not written by this project.
