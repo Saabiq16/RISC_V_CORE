@@ -1,0 +1,8 @@
+name: saabi-rv32i-zmmul
+compiler_exe: riscv32-unknown-elf-gcc
+objdump_exe: riscv32-unknown-elf-objdump
+ref_model_exe: sail_riscv_sim
+udb_config: saabi-rv32i-zmmul.yaml
+linker_script: link.ld
+dut_include_dir: .
+include_priv_tests: False   # single-cycle core has no CSRs and no privileged state

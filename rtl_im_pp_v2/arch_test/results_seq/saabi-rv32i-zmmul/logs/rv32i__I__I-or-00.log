@@ -1,0 +1,4 @@
+WARNING: /home/priyadharshan/Documents/rv32im_pp_2/second_run/rtl_im_pp_v2/arch_test/../rtl/core/mux_alu_src_a.sv:12: value is unhandled for priority or unique case statement
+         Time: 0  Scope: tb_act.dut.core.mux_a
+ACT_RESULT PASS cycles=4535
+/home/priyadharshan/Documents/rv32im_pp_2/second_run/rtl_im_pp_v2/arch_test/tb_act.sv:37: $finish called at 45375000 (1ps)
