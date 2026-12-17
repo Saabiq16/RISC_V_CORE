@@ -38,6 +38,7 @@ module tb_soc_load;
 
     // loader pins
     logic        load_en;
+    logic        load_sel;
     logic [8:0]  load_addr;
     logic [31:0] load_data;
 
@@ -45,6 +46,7 @@ module tb_soc_load;
         .clk       (clk),
         .reset     (rst),
         .load_en   (load_en),
+        .load_sel  (load_sel),
         .load_addr (load_addr),
         .load_data (load_data)
     );
@@ -232,6 +234,7 @@ module tb_soc_load;
     initial begin
         rst       = 1;
         load_en   = 0;
+        load_sel  = 0;          // C2c pin: this test loads the instruction macro only
         load_addr = 0;
         load_data = 0;
         hold_cycles = 0;

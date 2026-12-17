@@ -2,7 +2,7 @@
 
 Status of the work that puts the instruction and data memories into SRAM macros (SKY130) so the core can go through RTL-to-GDSII with real memories.
 
-Last updated: 2026-12-17. Latest verified step: C2b (instruction loader through pins).
+Last updated: 2026-12-18. Latest verified step: C2c (data loader through pins, the four benchmarks run on the SRAM top).
 
 **Scope.** Educational implementation and verification record. Nothing here is a foundry sign-off.
 
@@ -20,6 +20,7 @@ The verified core on `pipeline-v2` (tag `pipeline-v2-verified`, commit `4a674cf`
 | `77fb679` | C1 | Wrapper moved to `rtl/soc/`. Macro simulation model added with a notice file (source and Apache-2.0 license). |
 | `d9e1cd7` | C2a | `riscv_soc_sram.sv`: the core on two 2 KB macros. `tb_soc_vs_single.sv`: differential test against the single-cycle core, program written into the macro array by a testbench backdoor. |
 | (see `git log`) | C2b | `imem_wrap_sky130.sv`: instruction macro with port 0 as loader (write) and port 1 as fetch (read). `riscv_soc.sv`: new top, 44 pins (`clk`, `reset`, `load_en`, `load_addr[8:0]`, `load_data[31:0]`). Core is held in reset while `load_en` is high and one cycle after. `tb_soc_load.sv`: loads the program through the pins. |
+| (see `git log`) | C2c | `riscv_soc.sv` gets pin `load_sel` (0 = instruction macro, 1 = data macro) and a 47-signal mux on data macro port 0; the top now has 45 pins. `tb_soc_load.sv` updated for the new pin. `tb_soc_bench.sv`: loads a benchmark image (code, then all 512 data words) through the pins, runs to the halt store, checks both macro contents, the core hold and the cycle count. |
 | (see `git log`) | tests | `riscv_tests/`: sources of the handwritten tests (unpadded only). |
 
 Unchanged on purpose: decode, register file, forwarding unit, hazard unit, load side in WB. The register file write-through mux in ID (WB value to ID, same cycle) is part of the verified base design.
@@ -37,6 +38,9 @@ Unchanged on purpose: decode, register file, forwarding unit, hazard unit, load 
 | C2a | 13 tests + `a3dir` on `riscv_soc_sram` (XSim) | pass |
 | C2b | 13 tests + `a3dir` through the load pins on `riscv_soc` (XSim) | pass. Each run: macro contents 512 of 512, core held (words + 1) cycles, `PASS: 799, FAIL: 0` |
 | C2b | negative controls (Icarus): load address shifted, last word dropped, extra reset cycle removed | all fail as intended |
+| C2c | loader regression (`tb_soc_load`) after the `load_sel` change | pass (run by the author in XSim) |
+| C2c | 4 benchmarks through the pins on `riscv_soc` (`tb_soc_bench`) | `RESULT PASS` for all four. Cycles bubble 1552, matmul 3112, fir 5264, crc 1229, equal to the plain pipeline run. Both macros hold the image word for word, core held (words sent + 1) cycles. Run in XSim. The Icarus pack `bench_pack_soc` (`run_bench_soc.sh`) gives the same numbers |
+| C2c | negative controls (Icarus): load address shifted, data phase aimed at the wrong macro, data phase cut short, loader byte enable changed | all detected (benchmark fails or macro contents check fails) |
 
 Not verified: anything on the real chip timing. The macro simulation model uses arbitrary delays (its own comment says so). Real numbers come from the macro `.lib`, which has not been read yet.
 
@@ -56,12 +60,13 @@ Not verified: anything on the real chip timing. The macro simulation model uses 
 | `riscv_pipeline_2/rtl/core/riscv_pipeline_core.sv`, `riscv_pipeline.sv` | core and simulation top, changed in A2 and A3 |
 | `riscv_pipeline_2/rtl/soc/mem_wrap_sky130.sv` | macro wrapper |
 | `riscv_pipeline_2/rtl/soc/riscv_soc_sram.sv` | core + two macros, program written by the testbench (C2a) |
-| `riscv_pipeline_2/rtl/soc/riscv_soc.sv` | core + two macros, program loaded through pins (C2b) |
+| `riscv_pipeline_2/rtl/soc/riscv_soc.sv` | core + two macros, code and data loaded through pins (C2b, C2c), 45 pins |
 | `riscv_pipeline_2/rtl/soc/imem_wrap_sky130.sv` | instruction macro: port 0 loader, port 1 fetch |
 | `riscv_pipeline_2/rtl/soc/sky130_sram_2kbyte_1rw1r_32x512_8.v` | macro simulation model, PDK file, see `NOTICE_sky130_sram.txt` |
 | `riscv_pipeline_2/tb/pipeline_reg_test/tb_mem_wrap_sim.sv`, `tb_mem_wrap_sky130.sv` | memory unit tests |
 | `riscv_pipeline_2/tb/pipeline_vs_single/tb_soc_vs_single.sv` | differential test on the SRAM top (backdoor load) |
 | `riscv_pipeline_2/tb/pipeline_vs_single/tb_soc_load.sv` | differential test with loading through the pins and loader checks |
+| `riscv_pipeline_2/tb/pipeline_vs_single/tb_soc_bench.sv` | benchmark run through the pins (code and data), prints `BENCH PASS cycles=N` and `RESULT PASS` |
 | `riscv_tests/` | handwritten test sources, `build.sh` |
 
 `rtl/soc/` is kept apart from `rtl/core/` on purpose: the Linux arch-test and benchmark scripts compile every `.sv` in `rtl/core/`, and the SRAM files need the macro model.
@@ -73,6 +78,7 @@ Not verified: anything on the real chip timing. The macro simulation model uses 
 - Macro unit test: simulation sources `rtl/soc/mem_wrap_sky130.sv`, `rtl/soc/sky130_sram_2kbyte_1rw1r_32x512_8.v`, `tb_mem_wrap_sky130.sv`. Top `tb_mem_wrap_sky130`. Expect `pass=3009 fail=0`.
 - SRAM top with backdoor load: add `rtl/soc/riscv_soc_sram.sv`, `mem_wrap_sky130.sv` and the macro `.v` as simulation sources. Top `tb_soc_vs_single`. Keep `instructions.hex` as a simulation source.
 - SRAM top with loader pins: add `rtl/soc/riscv_soc.sv`, `imem_wrap_sky130.sv`, `mem_wrap_sky130.sv` and the macro `.v` as simulation sources. Top `tb_soc_load`. Expected end of each run: `macro contents: PASS 512, FAIL 0`, `PASS: 799, FAIL: 0`, `ALL MATCH`.
+- Benchmarks on the SRAM top: same sources as the loader-pins line, plus top `tb_soc_bench`. The testbench reads `instructions.hex` (code at word 0, data at word `0x1000`, as written by the Linux benchmark build) or the path given with `-testplusarg HEX=<file>`. Expected last lines for bubble: `imem contents: PASS 512, FAIL 0`, `dmem contents: PASS 512, FAIL 0`, `core hold: FAIL 0`, `BENCH PASS cycles=1552`, `RESULT PASS`. Cycle counting is the same as the Linux benchmark script: from reset release until the halt store has finished WB.
 - Add the macro `.v` as a **simulation** source, not a design source. Do not synthesize it in Vivado.
 
 **Linux (arch tests, benchmarks).** Copy only the core files that changed. Do not copy `rtl/soc/` into the Linux script folders.
@@ -83,17 +89,15 @@ Order is the planned order.
 
 | # | Item | Notes |
 |---|---|---|
-| 1 | **C2c: data loader** | Add pin `load_sel` (0 = instruction macro, 1 = data macro) and a mux on data macro port 0. The mux adds gate delay on the core's data path, to be checked in timing. Needed for the benchmarks (their `.data` section). |
-| 2 | Benchmarks (bubble, crc, fir, matmul) on the SRAM top | after C2c |
-| 3 | `a3dir.hex` into the repo | `a3dir.s` is in `riscv_tests/benchmark_test/` |
-| 4 | **C3: OpenLane config for macros** | LEF, LIB, GDS, blackbox `.v`, power hooks (`vccd1`, `vssd1`), macro placement. Magic DRC inside OpenRAM macros can give false violations, workaround to be checked. |
-| 5 | **C4: OpenLane run, one stage at a time, new tag** | |
-| 6 | Timing toward 13 ns, then 10 ns, at the slow corner | the EX stage got longer (address to macro pin), and the data mux will add to it |
-| 7 | Antenna fix | last run |
-| 8 | A4: remove unused `ex_mem_reg` outputs | `mem_read_m`, `mem_write_m`, `write_data_m` no longer used after A3. Harmless, cleanup only. |
-| 9 | Optional: merge `tb_soc_vs_single` into the old differential test with a compile switch | avoids keeping two copies |
-| 10 | RV32IM (MBOX) and the 4x4 int8 systolic array | postponed on purpose |
-| 11 | GDS-based LVS, IR drop, CVC | not done in earlier runs either |
+| 1 | `a3dir.hex` into the repo | `a3dir.s` is in `riscv_tests/benchmark_test/` |
+| 2 | **C3: OpenLane config for macros** | LEF, LIB, GDS, blackbox `.v`, power hooks (`vccd1`, `vssd1`), macro placement. Magic DRC inside OpenRAM macros can give false violations, workaround to be checked. |
+| 3 | **C4: OpenLane run, one stage at a time, new tag** | |
+| 4 | Timing toward 13 ns, then 10 ns, at the slow corner | the EX stage got longer (address to macro pin), and the data mux (C2c) adds one gate delay on the core's data path, not measured yet |
+| 5 | Antenna fix | last run |
+| 6 | A4: remove unused `ex_mem_reg` outputs | `mem_read_m`, `mem_write_m`, `write_data_m` no longer used after A3. Harmless, cleanup only. The Linux benchmark testbench reads `mem_write_m`, `alu_result_m` and `write_data_m`, so it must be changed and the benchmarks rerun if these go. |
+| 7 | Optional: merge `tb_soc_vs_single` into the old differential test with a compile switch | avoids keeping two copies |
+| 8 | RV32IM (MBOX) and the 4x4 int8 systolic array | postponed on purpose |
+| 9 | GDS-based LVS, IR drop, CVC | not done in earlier runs either |
 
 ## 8. Baseline physical-design results (before the SRAM work)
 
