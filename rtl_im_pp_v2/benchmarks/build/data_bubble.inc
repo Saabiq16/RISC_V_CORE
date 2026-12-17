@@ -1,0 +1,36 @@
+.section .data
+.balign 4
+arr:
+    .word 0xffffffd3
+    .word 0x00000031
+    .word 0x0000001c
+    .word 0x0000001f
+    .word 0xffffffdf
+    .word 0x0000004d
+    .word 0x00000013
+    .word 0x00000059
+    .word 0x00000020
+    .word 0x00000007
+    .word 0xffffffdd
+    .word 0x00000042
+    .word 0x00000007
+    .word 0x0000000c
+    .word 0x00000045
+    .word 0x00000027
+exp:
+    .word 0xffffffd3
+    .word 0xffffffdd
+    .word 0xffffffdf
+    .word 0x00000007
+    .word 0x00000007
+    .word 0x0000000c
+    .word 0x00000013
+    .word 0x0000001c
+    .word 0x0000001f
+    .word 0x00000020
+    .word 0x00000027
+    .word 0x00000031
+    .word 0x00000042
+    .word 0x00000045
+    .word 0x0000004d
+    .word 0x00000059

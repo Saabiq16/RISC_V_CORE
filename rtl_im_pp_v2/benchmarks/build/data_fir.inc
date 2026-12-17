@@ -1,0 +1,55 @@
+.section .data
+.balign 4
+coef:
+    .word 0x00000001
+    .word 0x00000002
+    .word 0x00000003
+    .word 0x00000004
+    .word 0x00000004
+    .word 0x00000003
+    .word 0x00000002
+    .word 0x00000001
+xin:
+    .word 0xfffffff8
+    .word 0xfffffffc
+    .word 0xfffffff8
+    .word 0xfffffff9
+    .word 0x00000000
+    .word 0xfffffffe
+    .word 0xfffffffb
+    .word 0x00000007
+    .word 0x00000002
+    .word 0x00000006
+    .word 0xfffffffb
+    .word 0x00000003
+    .word 0xfffffffb
+    .word 0xfffffff9
+    .word 0xfffffffc
+    .word 0xfffffff9
+    .word 0xfffffffb
+    .word 0xfffffffc
+    .word 0xfffffff8
+    .word 0x00000006
+    .word 0x00000006
+    .word 0xffffffff
+    .word 0xfffffffc
+    .word 0x00000005
+yout:
+    .space 64
+exp:
+    .word 0xffffffb3
+    .word 0xffffffd0
+    .word 0xffffffed
+    .word 0x00000008
+    .word 0x0000001c
+    .word 0x0000001b
+    .word 0x0000000b
+    .word 0xfffffff4
+    .word 0xffffffd3
+    .word 0xffffffb6
+    .word 0xffffffa3
+    .word 0xffffff99
+    .word 0xffffff9b
+    .word 0xffffffb2
+    .word 0xffffffcc
+    .word 0xffffffe7

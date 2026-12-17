@@ -1,0 +1,9 @@
+benchmark,status,instructions,cycles,CPI,loads,stores,branches,taken,jumps,lu_stalls,mb_stalls,mbox_ops,wb_conflict
+bubble,PASS,1011,1551,1.534,272,107,287,201,1,136,0,0,0
+matmul,PASS,2449,3111,1.270,160,17,396,194,129,16,0,0,0
+fir,PASS,4001,5263,1.315,288,17,688,366,257,16,0,0,0
+crc,PASS,805,1228,1.525,17,1,273,202,1,17,0,0,0
+matmul_hw,PASS,1265,1695,1.340,160,17,116,78,1,80,192,64,0
+fir_hw,PASS,1793,2607,1.454,288,17,176,142,1,144,384,128,0
+mix_dsp_mac,PASS,1732,2350,1.357,256,49,176,108,33,112,224,128,0
+mix_feistel_crc_prng,PASS,6934,9314,1.343,880,529,496,359,583,48,448,320,0

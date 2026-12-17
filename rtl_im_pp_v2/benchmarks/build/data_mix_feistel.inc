@@ -1,0 +1,74 @@
+.section .data
+.balign 4
+state:
+    .word 0x8efe37fe
+    .word 0x97975123
+    .word 0x287af461
+    .word 0x011b15bb
+    .word 0xedf42128
+    .word 0x18dc7cac
+    .word 0x0259918e
+    .word 0xd7db6825
+    .word 0x7e89f13a
+    .word 0x10e57fed
+    .word 0x515539ac
+    .word 0x16180006
+    .word 0x662fa803
+    .word 0xe23c96a8
+    .word 0xbbc9e601
+    .word 0xe7b1eb14
+    .word 0x14b3d604
+    .word 0x6cd6a1b7
+    .word 0xcdc63bbc
+    .word 0xca124491
+    .word 0xf1f136eb
+    .word 0x32760c78
+    .word 0x22ec3359
+    .word 0x89c4d37d
+    .word 0xe8869255
+    .word 0xcd7015c3
+    .word 0xfdd538ef
+    .word 0x6f509353
+    .word 0xd156576a
+    .word 0x0b21a464
+    .word 0x40521bff
+    .word 0x75dc1a88
+audit_bytes:
+    .space 16
+.balign 4
+exp_state:
+    .word 0x6af53738
+    .word 0xef4d2218
+    .word 0xe0cb1e2b
+    .word 0xcd2bfadf
+    .word 0xf88eadd4
+    .word 0x2ca71619
+    .word 0x562d571e
+    .word 0x78a25fcd
+    .word 0x3ba2904a
+    .word 0xead600ba
+    .word 0x2b055fd8
+    .word 0x506c0248
+    .word 0x4e2d50b7
+    .word 0x5e6ab966
+    .word 0x09f841e6
+    .word 0x4148d883
+    .word 0xc1819945
+    .word 0xfcc24d56
+    .word 0xddc5141e
+    .word 0x4fdfdce8
+    .word 0x2c418ba8
+    .word 0x0b71ad54
+    .word 0x34c83492
+    .word 0xfb17c596
+    .word 0x21162ce2
+    .word 0x18623f3f
+    .word 0x2ce1f8a2
+    .word 0xc38570cd
+    .word 0x8df0a92f
+    .word 0xf78a4f66
+    .word 0x4189da04
+    .word 0xd835aa6e
+exp_audit:
+    .byte 35, 140, 248, 58, 130, 211, 41, 47, 254, 237, 54, 112, 157, 123, 9, 131
+.balign 4

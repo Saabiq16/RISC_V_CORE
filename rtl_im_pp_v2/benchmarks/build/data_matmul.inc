@@ -1,0 +1,55 @@
+.section .data
+.balign 4
+matA:
+    .word 0x00000005
+    .word 0x00000008
+    .word 0x00000000
+    .word 0x00000007
+    .word 0x00000000
+    .word 0x00000003
+    .word 0x00000002
+    .word 0x00000009
+    .word 0x00000004
+    .word 0x00000008
+    .word 0x00000008
+    .word 0x00000008
+    .word 0x00000008
+    .word 0x00000003
+    .word 0x00000004
+    .word 0x00000008
+matB:
+    .word 0x00000001
+    .word 0x00000003
+    .word 0x00000007
+    .word 0x00000001
+    .word 0x00000008
+    .word 0x00000001
+    .word 0x00000001
+    .word 0x00000006
+    .word 0x00000001
+    .word 0x00000004
+    .word 0x00000007
+    .word 0x00000006
+    .word 0x00000007
+    .word 0x00000006
+    .word 0x00000002
+    .word 0x00000000
+matC:
+    .space 64
+exp:
+    .word 0x00000076
+    .word 0x00000041
+    .word 0x00000039
+    .word 0x00000035
+    .word 0x00000059
+    .word 0x00000041
+    .word 0x00000023
+    .word 0x0000001e
+    .word 0x00000084
+    .word 0x00000064
+    .word 0x0000006c
+    .word 0x00000064
+    .word 0x0000005c
+    .word 0x0000005b
+    .word 0x00000067
+    .word 0x00000032
