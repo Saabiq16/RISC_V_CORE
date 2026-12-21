@@ -1,7 +1,12 @@
 `timescale 1ns/1ps
 
 // Pipeline core plus two 2 KB SKY130 SRAM macros, with a loader for both.
-// Pins: clk, reset, load_en, load_sel, load_addr[8:0], load_data[31:0] (45 pins).
+// Pins: clk, reset, load_en, load_sel, load_addr[8:0], load_data[31:0],
+// rb_en, rb_data[31:0] (78 pins).
+//
+// Read-back: while load_en = 0 and rb_en = 1, data word load_addr is read
+// through port 1 of the data macro and appears on rb_data (launched at the
+// falling clock edge after the rising edge that samples load_addr).
 //
 // Loading: while load_en = 1, each clock cycle writes load_data into word
 // load_addr of one macro. load_sel picks the macro:
@@ -23,7 +28,9 @@ module riscv_soc (
     input  logic        load_en,
     input  logic        load_sel,
     input  logic [8:0]  load_addr,
-    input  logic [31:0] load_data
+    input  logic [31:0] load_data,
+    input  logic        rb_en,
+    output logic [31:0] rb_data
 );
     localparam int AW = 9;                    // 512 words = 2 KB per macro
 
@@ -77,12 +84,15 @@ module riscv_soc (
     assign dm_wdata = load_dmem ? load_data : dmem_wdata;
 
     mem_wrap_sky130 #(.AW(AW)) data_mem (
-        .clk   (clk),
-        .en    (dm_en),
-        .we    (dm_we),
-        .be    (dm_be),
-        .addr  (dm_addr),
-        .wdata (dm_wdata),
-        .rdata (dmem_rdata)
+        .clk     (clk),
+        .en      (dm_en),
+        .we      (dm_we),
+        .be      (dm_be),
+        .addr    (dm_addr),
+        .wdata   (dm_wdata),
+        .rdata   (dmem_rdata),
+        .rb_en   (rb_en),
+        .rb_addr (load_addr),
+        .rb_data (rb_data)
     );
 endmodule

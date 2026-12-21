@@ -52,7 +52,9 @@ module tb_soc_bench;
         .load_en   (load_en),
         .load_sel  (load_sel),
         .load_addr (load_addr),
-        .load_data (load_data)
+        .load_data (load_data),
+        .rb_en     (1'b0),
+        .rb_data   ()
     );
 
     defparam dut.instruction_memory_inst.u_sram.VERBOSE = 0;   // no per-access prints

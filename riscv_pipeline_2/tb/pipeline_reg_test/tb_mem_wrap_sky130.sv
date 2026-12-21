@@ -11,7 +11,8 @@ module tb_mem_wrap_sky130;
     integer pass = 0, fail = 0;
 
     mem_wrap_sky130 #(.AW(9)) dut (.clk(clk), .en(en), .we(we), .be(be),
-                                   .addr(addr), .wdata(wdata), .rdata(rdata));
+                                   .addr(addr), .wdata(wdata), .rdata(rdata),
+                                   .rb_en(1'b0), .rb_addr(9'd0), .rb_data());
     defparam dut.u_sram.VERBOSE = 0;          // silence the macro model's per-access prints
 
     task chk(input [639:0] name, input [31:0] got, input [31:0] exp);

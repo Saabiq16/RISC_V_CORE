@@ -34,7 +34,10 @@ module riscv_soc_sram (
         .be    (4'b0000),
         .addr  (imem_addr[AW+1:2]),
         .wdata (32'b0),
-        .rdata (imem_rdata)
+        .rdata (imem_rdata),
+        .rb_en   (1'b0),
+        .rb_addr ({AW{1'b0}}),
+        .rb_data ()
     );
 
     mem_wrap_sky130 #(.AW(AW)) data_mem (
@@ -44,6 +47,9 @@ module riscv_soc_sram (
         .be    (dmem_be),
         .addr  (dmem_addr),
         .wdata (dmem_wdata),
-        .rdata (dmem_rdata)
+        .rdata (dmem_rdata),
+        .rb_en   (1'b0),
+        .rb_addr ({AW{1'b0}}),
+        .rb_data ()
     );
 endmodule
