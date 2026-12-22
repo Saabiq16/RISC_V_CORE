@@ -5,8 +5,10 @@
 // rb_en, rb_data[31:0] (78 pins).
 //
 // Read-back: while load_en = 0 and rb_en = 1, data word load_addr is read
-// through port 1 of the data macro and appears on rb_data (launched at the
-// falling clock edge after the rising edge that samples load_addr).
+// through port 1 of the data macro. The macro gives the word in the second half
+// of the cycle, a register catches it at the next rising edge, and rb_data
+// holds it for one full cycle. So: address sampled at rising edge N, rb_data
+// valid after rising edge N+1. While no read is running, ignore rb_data.
 //
 // Loading: while load_en = 1, each clock cycle writes load_data into word
 // load_addr of one macro. load_sel picks the macro:
@@ -76,6 +78,7 @@ module riscv_soc (
     logic [3:0]    dm_be;
     logic [AW-1:0] dm_addr;
     logic [31:0]   dm_wdata;
+    logic [31:0]   rb_data_raw;               // read-back word straight from the macro
 
     assign dm_en    = load_dmem ? 1'b1      : dmem_en;
     assign dm_we    = load_dmem ? 1'b1      : dmem_we;
@@ -93,6 +96,10 @@ module riscv_soc (
         .rdata   (dmem_rdata),
         .rb_en   (rb_en),
         .rb_addr (load_addr),
-        .rb_data (rb_data)
+        .rb_data (rb_data_raw)
     );
+
+    // Read-back output register. Without it the word has only half a clock
+    // cycle to get from the macro to the pins, which limits the clock period.
+    always_ff @(posedge clk) rb_data <= rb_data_raw;
 endmodule
