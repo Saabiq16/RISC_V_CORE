@@ -2,7 +2,7 @@
 
 Status of the work that puts the instruction and data memories into SRAM macros (SKY130) so the core can go through RTL-to-GDSII with real memories.
 
-Last updated: 2026-12-18. Latest verified step: C2c (data loader through pins, the four benchmarks run on the SRAM top).
+Last updated: 2026-12-22. Latest step: C4, OpenLane run `soc_sram_r1` complete from RTL to GDS with both SRAM macros at 20 ns. Antenna violations remain, see section 9.
 
 **Scope.** Educational implementation and verification record. Nothing here is a foundry sign-off.
 
@@ -21,6 +21,8 @@ The verified core on `pipeline-v2` (tag `pipeline-v2-verified`, commit `4a674cf`
 | `d9e1cd7` | C2a | `riscv_soc_sram.sv`: the core on two 2 KB macros. `tb_soc_vs_single.sv`: differential test against the single-cycle core, program written into the macro array by a testbench backdoor. |
 | (see `git log`) | C2b | `imem_wrap_sky130.sv`: instruction macro with port 0 as loader (write) and port 1 as fetch (read). `riscv_soc.sv`: new top, 44 pins (`clk`, `reset`, `load_en`, `load_addr[8:0]`, `load_data[31:0]`). Core is held in reset while `load_en` is high and one cycle after. `tb_soc_load.sv`: loads the program through the pins. |
 | (see `git log`) | C2c | `riscv_soc.sv` gets pin `load_sel` (0 = instruction macro, 1 = data macro) and a 47-signal mux on data macro port 0; the top now has 45 pins. `tb_soc_load.sv` updated for the new pin. `tb_soc_bench.sv`: loads a benchmark image (code, then all 512 data words) through the pins, runs to the halt store, checks both macro contents, the core hold and the cycle count. |
+| `d57b523` | C3 | Read-back port: port 1 of the data macro can be read from the pins. `riscv_soc.sv` gets `rb_en` (input) and `rb_data[31:0]` (output), address shared with `load_addr`. The top now has 78 pins. Without an output pin, synthesis removed the whole design. |
+| (see `git log`) | C3, C4 | `openlane/soc_sram_r1/`: OpenLane config, pin order, macro placement, SRAM black box, reports and results of the run. |
 | (see `git log`) | tests | `riscv_tests/`: sources of the handwritten tests (unpadded only). |
 
 Unchanged on purpose: decode, register file, forwarding unit, hazard unit, load side in WB. The register file write-through mux in ID (WB value to ID, same cycle) is part of the verified base design.
@@ -41,8 +43,10 @@ Unchanged on purpose: decode, register file, forwarding unit, hazard unit, load 
 | C2c | loader regression (`tb_soc_load`) after the `load_sel` change | pass (run by the author in XSim) |
 | C2c | 4 benchmarks through the pins on `riscv_soc` (`tb_soc_bench`) | `RESULT PASS` for all four. Cycles bubble 1552, matmul 3112, fir 5264, crc 1229, equal to the plain pipeline run. Both macros hold the image word for word, core held (words sent + 1) cycles. Run in XSim. The Icarus pack `bench_pack_soc` (`run_bench_soc.sh`) gives the same numbers |
 | C2c | negative controls (Icarus): load address shifted, data phase aimed at the wrong macro, data phase cut short, loader byte enable changed | all detected (benchmark fails or macro contents check fails) |
+| C3 | 14 programs after the read-back change | `PASS: 799` in each, plus 512 of 512 data words read back through the pins |
+| C3 | 4 benchmarks after the read-back change | pass, cycles unchanged (1552, 3112, 5264, 1229) |
 
-Not verified: anything on the real chip timing. The macro simulation model uses arbitrary delays (its own comment says so). Real numbers come from the macro `.lib`, which has not been read yet.
+The macro simulation model uses arbitrary delays (its own comment says so), so simulation does not show real timing. Timing comes from static timing analysis with the macro `.lib`, which exists only for the typical corner. SRAM timing at the slow and fast corners is therefore not proven.
 
 ## 4. Memory sizes
 
@@ -60,13 +64,14 @@ Not verified: anything on the real chip timing. The macro simulation model uses 
 | `riscv_pipeline_2/rtl/core/riscv_pipeline_core.sv`, `riscv_pipeline.sv` | core and simulation top, changed in A2 and A3 |
 | `riscv_pipeline_2/rtl/soc/mem_wrap_sky130.sv` | macro wrapper |
 | `riscv_pipeline_2/rtl/soc/riscv_soc_sram.sv` | core + two macros, program written by the testbench (C2a) |
-| `riscv_pipeline_2/rtl/soc/riscv_soc.sv` | core + two macros, code and data loaded through pins (C2b, C2c), 45 pins |
+| `riscv_pipeline_2/rtl/soc/riscv_soc.sv` | core + two macros, code and data loaded through pins (C2b, C2c), data read-back (C3), 78 pins |
 | `riscv_pipeline_2/rtl/soc/imem_wrap_sky130.sv` | instruction macro: port 0 loader, port 1 fetch |
 | `riscv_pipeline_2/rtl/soc/sky130_sram_2kbyte_1rw1r_32x512_8.v` | macro simulation model, PDK file, see `NOTICE_sky130_sram.txt` |
 | `riscv_pipeline_2/tb/pipeline_reg_test/tb_mem_wrap_sim.sv`, `tb_mem_wrap_sky130.sv` | memory unit tests |
 | `riscv_pipeline_2/tb/pipeline_vs_single/tb_soc_vs_single.sv` | differential test on the SRAM top (backdoor load) |
 | `riscv_pipeline_2/tb/pipeline_vs_single/tb_soc_load.sv` | differential test with loading through the pins and loader checks |
 | `riscv_pipeline_2/tb/pipeline_vs_single/tb_soc_bench.sv` | benchmark run through the pins (code and data), prints `BENCH PASS cycles=N` and `RESULT PASS` |
+| `riscv_pipeline_2/openlane/soc_sram_r1/` | OpenLane inputs, reports and `README.md` of the first run with SRAM macros |
 | `riscv_tests/` | handwritten test sources, `build.sh` |
 
 `rtl/soc/` is kept apart from `rtl/core/` on purpose: the Linux arch-test and benchmark scripts compile every `.sv` in `rtl/core/`, and the SRAM files need the macro model.
@@ -90,14 +95,14 @@ Order is the planned order.
 | # | Item | Notes |
 |---|---|---|
 | 1 | `a3dir.hex` into the repo | `a3dir.s` is in `riscv_tests/benchmark_test/` |
-| 2 | **C3: OpenLane config for macros** | LEF, LIB, GDS, blackbox `.v`, power hooks (`vccd1`, `vssd1`), macro placement. Magic DRC inside OpenRAM macros can give false violations, workaround to be checked. |
-| 3 | **C4: OpenLane run, one stage at a time, new tag** | |
-| 4 | Timing toward 13 ns, then 10 ns, at the slow corner | the EX stage got longer (address to macro pin), and the data mux (C2c) adds one gate delay on the core's data path, not measured yet |
-| 5 | Antenna fix | last run |
+| 2 | C3: OpenLane config for macros | done, `openlane/soc_sram_r1/` |
+| 3 | C4: OpenLane run, one stage at a time | done, tag `soc_sram_r1` |
+| 4 | Timing toward 13 ns, then 10 ns, at the slow corner | measured in `soc_sram_r1`: the limit is about 19.5 ns, on the path from a core flop to the data macro inputs. The read-back pins limit at about 19.1 ns |
+| 5 | Antenna fix | next run, `soc_sram_r2`. 48 nets in `soc_sram_r1` |
 | 6 | A4: remove unused `ex_mem_reg` outputs | `mem_read_m`, `mem_write_m`, `write_data_m` no longer used after A3. Harmless, cleanup only. The Linux benchmark testbench reads `mem_write_m`, `alu_result_m` and `write_data_m`, so it must be changed and the benchmarks rerun if these go. |
 | 7 | Optional: merge `tb_soc_vs_single` into the old differential test with a compile switch | avoids keeping two copies |
 | 8 | RV32IM (MBOX) and the 4x4 int8 systolic array | postponed on purpose |
-| 9 | GDS-based LVS, IR drop, CVC | not done in earlier runs either |
+| 9 | GDS-based LVS, CVC | not done. LVS is cell level, and OpenLane skips CVC for designs with macros. IR drop is done with assumed supply points |
 
 ## 8. Baseline physical-design results (before the SRAM work)
 
@@ -116,4 +121,25 @@ Run `pipe_v2_r3`, tag `pipeline-v2-verified`, OpenLane 1.0.2, SKY130A `sky130_fd
 | LVS | clean (connectivity level) |
 | Antenna | FAIL, 37 nets |
 
-Timing target for the SRAM version: 10 ns, with 10 to 13 ns acceptable, measured at the slow corner `ss_100C_1v60`. 13 ns is possible but not shown yet. 10 ns probably needs RTL changes.
+Timing target for the SRAM version: 10 ns, with 10 to 13 ns acceptable, measured at the slow corner `ss_100C_1v60`. 13 ns is not shown yet and probably needs RTL changes, as does 10 ns.
+
+## 9. Physical-design results with SRAM macros
+
+Run `soc_sram_r1`, OpenLane 1.0.2, SKY130A `sky130_fd_sc_hd`, two SRAM macros. Inputs, reports and limits are in `openlane/soc_sram_r1/README.md`.
+
+| Item | Value |
+|---|---|
+| Clock period | 20 ns (50 MHz) |
+| Die area | 1.067 mm2 |
+| Cells after synthesis | 7,455 plus 2 SRAMs |
+| Typical power | 17.3 mW, default activity, SRAMs included |
+| Setup, worst (slow corner, max wires) | +0.43 ns |
+| Hold, worst (fast corner) | +0.06 ns (thin margin) |
+| IR drop | VPWR 8.0 mV, VGND 7.9 mV, assumed supply points |
+| XOR | 0 |
+| LVS | clean (cell level) |
+| Magic DRC | 0 outside the SRAMs. Violations flagged inside the SRAMs are not resolved |
+| Antenna | FAIL, 48 nets |
+| CVC | not run |
+
+This layout is not ready for manufacturing.
